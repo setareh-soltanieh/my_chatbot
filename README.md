@@ -1,0 +1,40 @@
+# Chatbot
+
+A small FastAPI chatbot UI backed by Ollama's chat API.
+
+## Setup
+
+Create a `.env` file with your Ollama API key:
+
+```env
+OLLAMA_API_KEY=your_api_key_here
+OLLAMA_MODEL=gemma3:12b
+OLLAMA_BASE_URL=https://ollama.com/api
+```
+
+`OLLAMA_MODEL` is optional. This project defaults to `gemma3:12b` because that model was available from `/api/tags` for this account, while plain `gemma3` returned `model 'gemma3' not found`.
+
+To see which models your key can use:
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:OLLAMA_API_KEY" }
+Invoke-RestMethod https://ollama.com/api/tags -Headers $headers
+```
+
+## Run
+
+```powershell
+.\.venv\Scripts\fastapi.exe dev main.py
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+If the FastAPI CLI help output crashes on Windows with a Unicode encoding error, run the app directly with Uvicorn instead:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
