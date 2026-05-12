@@ -88,6 +88,7 @@
   const sendBtn = document.getElementById('sendBtn');
   const errorBanner = document.getElementById('errorBanner');
   let conversation = [];
+  const threadId = crypto.randomUUID();
 
   function addMessage(role, content, cls = '') {
     const div = document.createElement('div');
@@ -141,7 +142,7 @@
       const res = await fetch('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: conversation }),
+        body: JSON.stringify({ messages: conversation, thread_id: threadId }),
       });
       if (!res.ok) throw new Error(await getErrorMessage(res));
       const data = await res.json();

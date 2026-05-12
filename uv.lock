@@ -110,6 +110,7 @@ dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "langchain-ollama" },
     { name = "langgraph" },
+    { name = "langsmith" },
     { name = "python-dotenv" },
 ]
 
@@ -118,6 +119,7 @@ requires-dist = [
     { name = "fastapi", extras = ["standard"], specifier = ">=0.136.1" },
     { name = "langchain-ollama", specifier = ">=1.0.0" },
     { name = "langgraph", specifier = ">=1.0.0" },
+    { name = "langsmith", specifier = ">=0.8.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
 ]
 

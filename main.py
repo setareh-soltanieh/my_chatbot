@@ -20,6 +20,8 @@ import os
 
 load_dotenv()
 
+os.environ.setdefault("LANGSMITH_PROJECT", "chatbot-agent")
+
 app = FastAPI()
 
 app.add_middleware(
@@ -45,6 +47,7 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[Message]
+    thread_id: str | None = None
 
 
 def build_agent():
@@ -86,7 +89,10 @@ def chat(request: ChatRequest):
         )
 
     try:
-        result = agent.invoke({"messages": to_langchain_messages(request.messages)})
+        result = agent.invoke(
+            {"messages": to_langchain_messages(request.messages)},
+            config=get_agent_config(request),
+        )
     except TimeoutError:
         raise HTTPException(
             status_code=504,
@@ -106,6 +112,21 @@ def chat(request: ChatRequest):
         )
 
     return {"reply": reply.text}
+
+
+def get_agent_config(request: ChatRequest) -> dict:
+    return {
+        "run_name": "chatbot-agent",
+        "tags": ["chatbot", "langgraph", "ollama"],
+        "metadata": {
+            "ollama_model": OLLAMA_MODEL,
+            "ollama_host": OLLAMA_HOST,
+            "message_count": len(request.messages),
+        },
+        "configurable": {
+            "thread_id": request.thread_id or "chat-ui",
+        },
+    }
 
 
 def to_langchain_messages(messages: list[Message]) -> list[BaseMessage]:

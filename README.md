@@ -33,6 +33,18 @@ START -> agent -> END
 
 The `agent` node is a LangChain `ChatOllama` model call. This keeps the behavior close to the original single LLM call while giving you a LangGraph place to add tools, memory, routing, or extra nodes later.
 
+## LangSmith tracing
+
+LangGraph and LangChain automatically send traces to LangSmith when tracing is enabled. Add these values to `.env`:
+
+```env
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=your_langsmith_api_key_here
+LANGSMITH_PROJECT=chatbot-agent
+```
+
+Each `/chat` request is logged with the run name `chatbot-agent`, tags for `chatbot`, `langgraph`, and `ollama`, and metadata for the Ollama model, host, and message count. The browser also sends a `thread_id` so one page session appears as one conversation thread in LangSmith.
+
 ## Run
 
 ```powershell

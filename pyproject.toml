@@ -8,5 +8,6 @@ dependencies = [
     "fastapi[standard]>=0.136.1",
     "langchain-ollama>=1.0.0",
     "langgraph>=1.0.0",
+    "langsmith>=0.8.0",
     "python-dotenv>=1.0.0",
 ]
