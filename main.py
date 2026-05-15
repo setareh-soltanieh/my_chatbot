@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from chatbot_agent import OLLAMA_API_KEY, OLLAMA_HOST, OLLAMA_MODEL, build_agent
 from langchain_core.messages import (
     AIMessage,
     BaseMessage,
@@ -12,8 +13,6 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
-from langchain_ollama import ChatOllama
-from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import os
@@ -33,12 +32,6 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-OLLAMA_API_KEY = os.environ.get("OLLAMA_API_KEY")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "https://ollama.com").rstrip("/")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "gemma3:12b")
-OLLAMA_TIMEOUT_SECONDS = float(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "60"))
-OLLAMA_HOST = OLLAMA_BASE_URL.removesuffix("/api")
-
 
 class Message(BaseModel):
     role: Literal["system", "user", "assistant", "tool"]
@@ -48,28 +41,6 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     messages: list[Message]
     thread_id: str | None = None
-
-
-def build_agent():
-    client_kwargs = {"timeout": OLLAMA_TIMEOUT_SECONDS}
-    if OLLAMA_API_KEY:
-        client_kwargs["headers"] = {"Authorization": f"Bearer {OLLAMA_API_KEY}"}
-
-    llm = ChatOllama(
-        model=OLLAMA_MODEL,
-        base_url=OLLAMA_HOST,
-        client_kwargs=client_kwargs,
-    )
-
-    def call_model(state: MessagesState):
-        response = llm.invoke(state["messages"])
-        return {"messages": [response]}
-
-    graph = StateGraph(MessagesState)
-    graph.add_node("agent", call_model)
-    graph.add_edge(START, "agent")
-    graph.add_edge("agent", END)
-    return graph.compile()
 
 
 agent = build_agent()
@@ -104,14 +75,14 @@ def chat(request: ChatRequest):
             detail=get_agent_error(exc),
         )
 
-    reply = result["messages"][-1]
-    if not isinstance(reply, AIMessage):
+    reply_text = get_reply_text(result["messages"])
+    if not reply_text:
         raise HTTPException(
             status_code=502,
             detail="The agent returned an unexpected response.",
         )
 
-    return {"reply": reply.text}
+    return {"reply": reply_text}
 
 
 def get_agent_config(request: ChatRequest) -> dict:
@@ -142,6 +113,13 @@ def to_langchain_messages(messages: list[Message]) -> list[BaseMessage]:
             case "tool":
                 converted.append(ToolMessage(content=message.content, tool_call_id="chat-ui-tool"))
     return converted
+
+
+def get_reply_text(messages: list[BaseMessage]) -> str:
+    for message in reversed(messages):
+        if isinstance(message, AIMessage) and message.text:
+            return message.text
+    return ""
 
 
 def requires_api_key() -> bool:
