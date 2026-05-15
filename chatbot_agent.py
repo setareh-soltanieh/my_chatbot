@@ -17,7 +17,7 @@ load_dotenv()
 PROJECT_ROOT = Path(__file__).parent
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct")
 GROQ_TIMEOUT_SECONDS = float(os.environ.get("GROQ_TIMEOUT_SECONDS", "60"))
 
 os.environ.setdefault("LANGSMITH_PROJECT", "chatbot-agent")
