@@ -1,7 +1,7 @@
 from deepagents import create_deep_agent
 from langgraph.checkpoint.memory import MemorySaver
 from deepagents.backends.filesystem import FilesystemBackend
-from langchain_ollama import ChatOllama
+from langchain_groq import ChatGroq
 
 import os
 from dotenv import load_dotenv
@@ -11,25 +11,18 @@ load_dotenv()
 
 PROJECT_ROOT = Path(__file__).parent
 
-OLLAMA_API_KEY = os.environ.get("OLLAMA_API_KEY")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "https://ollama.com").rstrip("/")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3-next:80b")
-OLLAMA_HOST = OLLAMA_BASE_URL.removesuffix("/api")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "qwen/qwen3-32b")
 
 # Checkpointer is REQUIRED for human-in-the-loop
 checkpointer = MemorySaver()
 
-client_kwargs = {"timeout": 300}
-if OLLAMA_API_KEY:
-    client_kwargs["headers"] = {"Authorization": f"Bearer {OLLAMA_API_KEY}"}
-
-
-llm = ChatOllama(
-        model=OLLAMA_MODEL,
-        base_url=OLLAMA_HOST,
-        client_kwargs=client_kwargs,
-        num_ctx=8192,
-    )
+llm = ChatGroq(
+    model=GROQ_MODEL,
+    api_key=GROQ_API_KEY,
+    timeout=300,
+    temperature=0,
+)
 
 agent = create_deep_agent(
     model=llm,
