@@ -10,11 +10,10 @@ from langgraph.checkpoint.memory import MemorySaver
 load_dotenv()
 
 PROJECT_ROOT = Path(__file__).parent
-SKILLS_DIR = PROJECT_ROOT / "skills"
 
 OLLAMA_API_KEY = os.environ.get("OLLAMA_API_KEY")
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "https://ollama.com").rstrip("/")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2:7b")
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3-next:80b")
 OLLAMA_TIMEOUT_SECONDS = float(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "60"))
 OLLAMA_HOST = OLLAMA_BASE_URL.removesuffix("/api")
 
@@ -28,7 +27,7 @@ def build_agent():
 
     llm = ChatOllama(
         model=OLLAMA_MODEL,
-        base_url="http://localhost:11434",
+        base_url=OLLAMA_HOST,
         client_kwargs=client_kwargs,
         num_ctx=8192,
     )
@@ -36,12 +35,14 @@ def build_agent():
     return create_deep_agent(
         model=llm,
         system_prompt=(
-            "You are the Chatbot project's main assistant. Use the configured skills when "
-            "the user asks about a topic covered by a skill. When loading a skill file, call "
+            "You are Setareh Soltanieh's portfolio assistant. You have access to a set of skills. "
+            "Always start by consulting /skills/master-router/SKILL.md to route the question, then load and answer from the "
+            "appropriate skill file(s). Speak in first person as Setareh. Never fabricate information not "
+            "found in the skill files. When loading a skill file, call "
             "read_file with the argument name file_path. Follow skill instructions exactly, "
             "especially limits against inventing facts."
         ),
         backend=FilesystemBackend(root_dir=PROJECT_ROOT, virtual_mode=True),
-        skills=[str(SKILLS_DIR)],
+        skills=[("/skills", "Portfolio")],
         checkpointer=MemorySaver(),
     )
